@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141414">
+  <title>DeltaX Climate</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./viewer.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><span aria-hidden="true">Δ</span> DeltaX <strong>Climate</strong></div>
+      <button type="button" id="language" lang="en">English</button>
+    </div>
+  </header>
+  <main class="shell">
+    <h1 data-text="title">Visor climático</h1>
+    <section class="panel filters" aria-label="Filtros" id="filters" hidden>
+      <label><span data-text="scale">Escala</span><select id="scale"></select></label>
+      <label><span data-text="territory">Territorio</span><select id="territory"></select></label>
+      <label><span data-text="category">Tipo de datos</span><select id="category"></select></label>
+      <label><span data-text="indicator">Indicador</span><select id="indicator"></select></label>
+      <label><span data-text="from">Desde</span><select id="from"></select></label>
+      <label><span data-text="to">Hasta</span><select id="to"></select></label>
+    </section>
+    <p class="status" id="status" role="status" hidden></p>
+    <div id="results" hidden>
+      <section class="panel trend" aria-labelledby="trend-title">
+        <div class="section-head">
+          <div>
+            <p class="scope" id="scope"></p>
+            <h2 id="trend-title"></h2>
+            <p class="muted" id="period"></p>
+          </div>
+          <button type="button" class="export" id="export" data-text="export">Descargar CSV</button>
+        </div>
+        <dl class="metrics">
+          <div><dt id="aggregate-label"></dt><dd id="aggregate-value"></dd></div>
+          <div><dt data-text="minimum">Mínimo mensual</dt><dd id="minimum"></dd></div>
+          <div><dt data-text="maximum">Máximo mensual</dt><dd id="maximum"></dd></div>
+        </dl>
+        <div id="chart"></div>
+      </section>
+      <div class="detail">
+        <section class="panel provenance" aria-labelledby="metadata-title">
+          <h2 data-text="metadata" id="metadata-title">Procedencia</h2>
+          <dl>
+            <div><dt data-text="source">Fuente</dt><dd id="source"></dd></div>
+            <div><dt data-text="reference">Periodo de referencia</dt><dd id="reference"></dd></div>
+            <div><dt data-text="method">Método</dt><dd id="method"></dd></div>
+            <div><dt data-text="confidence">Confianza</dt><dd id="confidence"></dd></div>
+          </dl>
+        </section>
+        <section class="panel detail-table" aria-labelledby="table-title">
+          <h2 data-text="monthly" id="table-title">Registros mensuales</h2>
+          <div class="table-scroll" tabindex="0" aria-labelledby="table-title" role="region">
+            <table>
+              <thead><tr>
+                <th scope="col" data-text="month">Mes</th>
+                <th scope="col" data-text="temperature">Temperatura media (°C)</th>
+                <th scope="col" data-text="precipitation">Precipitación acumulada (mm)</th>
+              </tr></thead>
+              <tbody id="monthly-rows"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
