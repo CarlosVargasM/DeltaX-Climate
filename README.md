@@ -22,3 +22,16 @@ Un rango invertido por mes produce `ValueError`. Una misma semilla conserva los
 valores de los meses compartidos entre consultas con rangos distintos.
 
 Para ejecutar las pruebas locales, usa `python3 -m unittest discover -v`.
+
+## Visor territorial y temporal
+
+Genera los datos del visor y sirve los archivos estáticos con Python 3.12.
+
+```sh
+python3 -m unittest discover -v
+python3 -m climate_viewer site/data.json
+python3 -m http.server 3000 --bind 127.0.0.1 --directory site
+```
+
+Abre `http://127.0.0.1:3000/` desde la máquina que ejecuta el servidor.
+Consulta la [metodología y publicación](docs/viewer.md).
