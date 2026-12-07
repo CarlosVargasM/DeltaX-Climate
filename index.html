@@ -6,6 +6,7 @@
 <title>DeltaX | Validación climática</title>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.mjs"></script>
+<script type="module" src="advanced-analysis-ui.mjs"></script>
 </head>
 <body data-project="Climate" data-columns="estacion,fecha,variable,unidad,modelo,observado,predicho,fuente">
 <main>
@@ -24,6 +25,7 @@
 <div class="scroll"><table hidden><thead></thead><tbody></tbody></table></div>
 <p><button id="download" disabled>Exportar resultados CSV</button></p>
 </section>
+<section aria-labelledby="advanced-title"><h2 id="advanced-title">Comparación de modelos sobre muestra común</h2><p>Compara modelos únicamente para la misma estación, variable, unidad, fecha y valor observado. Utiliza el archivo de pares disponible en la sección anterior; no mezcla variables ni fechas.</p><button type="button" id="advanced-run">Comparar modelos en fechas comunes</button><p><output id="advanced-status" aria-live="polite"></output></p><div class="scroll"><table><thead><tr id="advanced-head"></tr></thead><tbody id="advanced-rows"></tbody></table></div><button type="button" id="advanced-export" disabled>Exportar análisis</button> <button type="button" id="advanced-clear">Limpiar resultados</button></section>
 </main>
 </body>
 </html>
