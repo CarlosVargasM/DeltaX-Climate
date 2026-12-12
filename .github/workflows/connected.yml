@@ -1,0 +1,27 @@
+name: Climate connected verification
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m unittest discover -v
+      - run: node --test tests/climate-engine.test.mjs
+      - run: node --input-type=module --check < docs/terminal.js
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --directory docs >/tmp/dx-climate.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node tests/connected-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: climate-browser
+          path: climate-browser.png
+          if-no-files-found: ignore
