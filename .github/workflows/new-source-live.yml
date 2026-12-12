@@ -1,7 +1,7 @@
 name: New functionality live source verification
 on:
   push:
-    paths: ['tests/live-regional.mjs', '.github/workflows/new-source-live.yml']
+    paths: ['docs/regional-climate.mjs', 'tests/live-regional.mjs', '.github/workflows/new-source-live.yml']
   workflow_dispatch:
 permissions:
   contents: read
