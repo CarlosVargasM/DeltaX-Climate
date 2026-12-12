@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {decodeRegional,regionalUrl} from '../docs/regional-climate.mjs';
+const payload=(values)=>({features:[{geometry:{type:'Point',coordinates:[-80,8]},properties:{parameter:{PRECTOTCORR:values}}}]});
+test('rain rate converted to monthly amount and anomaly uses same calendar month',()=>{const p=payload({202402:2,202302:1});assert.equal(decodeRegional(p,'rain',{year:2024,month:2}).rows[0].value,58);assert.equal(decodeRegional(p,'anomaly',{year:2024,month:2,baselineStart:2023,baselineEnd:2023}).rows[0].value,30)});
+test('missing baseline and missing days never imputed',()=>{const p=payload({202402:2});assert.equal(decodeRegional(p,'anomaly',{year:2024,month:2,baselineStart:2023,baselineEnd:2023}).rows[0].value,null);assert.equal(decodeRegional(p,'dry',{year:2024,month:2,dryThreshold:1}).rows[0].value,null)});
+test('single parameter and limits',()=>{let u=new URL(regionalUrl('wind',[-81,7,-79,9],2024,2024));assert.equal(u.searchParams.get('parameters'),'WS50M');assert.throws(()=>regionalUrl('wind',[-81,0,-79,9],2024,2024))});

@@ -1,0 +1,17 @@
+import {daysInMonth,aggregate} from './climate-engine.mjs';
+export const metrics={rain:{parameter:'PRECTOTCORR',community:'AG'},anomaly:{parameter:'PRECTOTCORR',community:'AG'},dry:{parameter:'PRECTOTCORR',community:'AG'},solar:{parameter:'ALLSKY_SFC_SW_DWN',community:'RE'},wind:{parameter:'WS50M',community:'RE'}};
+const F=Number.isFinite;
+export function regionalUrl(metric,bbox,start,end){const m=metrics[metric];if(!m||bbox.length!==4||!bbox.every(F))throw Error('Consulta inválida');const [w,s,e,n]=bbox;if(w>=e||s>=n||w< -180||e>180||s< -90||n>90||e-w>5||n-s>5)throw Error('Extensión válida máxima 5° × 5° por consulta');const daily=metric==='dry';return 'https://power.larc.nasa.gov/api/temporal/'+(daily?'daily':'monthly')+'/regional?'+new URLSearchParams({'latitude-min':s,'latitude-max':n,'longitude-min':w,'longitude-max':e,parameters:m.parameter,community:m.community,start,end,format:'JSON'})}
+export function decodeRegional(payload,metric,{year,month,baselineStart,baselineEnd,dryThreshold}){
+ const m=metrics[metric];if(!m||!Number.isInteger(year)||!Number.isInteger(month)||month<1||month>12)throw Error('Fecha inválida');
+ const features=payload?.features??(Array.isArray(payload)?payload:null);if(!Array.isArray(features)||!features.length)throw Error('Respuesta regional sin celdas');
+ const mm=String(month).padStart(2,'0'),key=year+mm,days=daysInMonth(year+'-'+mm);
+ const clean=(v,fill)=>F(v)&&v!==fill&&v>-900?v:null;
+ const rows=features.map(f=>{const p=f.properties?.parameter?.[m.parameter],c=f.geometry?.coordinates;if(!p||f.geometry?.type!=='Point'||!Array.isArray(c)||c.length<2||!c.slice(0,2).every(F))throw Error('Esquema de celda NASA no reconocido');const fill=payload.header?.fill_value??f.header?.fill_value??-999;let value=null,reference=null,n=0;
+  if(metric==='dry'){if(!F(dryThreshold)||dryThreshold<0)throw Error('Declare umbral de día seco en mm/día');const a=Array.from({length:days},(_,i)=>clean(p[key+String(i+1).padStart(2,'0')],fill));n=a.filter(F).length;if(n===days)value=a.filter(x=>x<dryThreshold).length}
+  else{const raw=clean(p[key],fill);value=raw===null?null:metric==='rain'||metric==='anomaly'?raw*days:raw;
+   if(metric==='anomaly'){if(!Number.isInteger(baselineStart)||!Number.isInteger(baselineEnd)||baselineStart>baselineEnd||baselineEnd>=year)throw Error('Referencia anterior al año de evaluación requerida');const a=[];for(let y=baselineStart;y<=baselineEnd;y++){const x=clean(p[y+mm],fill);a.push(x===null?null:x*daysInMonth(y+'-'+mm))}n=a.filter(F).length;reference=aggregate(a,'mean');value=value===null||reference===null?null:value-reference}}
+  return {lon:c[0],lat:c[1],value,reference,n};
+ });return {rows,unit:metric==='rain'||metric==='anomaly'?'mm/mes':metric==='dry'?'días':payload.parameters?.[m.parameter]?.units??'unidad NASA pendiente de lectura'};
+}
+export async function queryRegional(metric,bbox,options,fetcher=fetch){const {year,month,baselineStart}=options,mm=String(month).padStart(2,'0'),daily=metric==='dry';if(!Number.isInteger(year)||year<1984||year>new Date().getUTCFullYear()||!Number.isInteger(month)||month<1||month>12)throw Error('Fecha inválida');const start=daily?year+mm+'01':metric==='anomaly'?baselineStart:year,end=daily?year+mm+daysInMonth(year+'-'+mm):year;const url=regionalUrl(metric,bbox,start,end);const r=await fetcher(url,{signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error('NASA HTTP '+r.status);const p=await r.json();return {...decodeRegional(p,metric,options),url,at:new Date().toISOString(),options,metric}}
